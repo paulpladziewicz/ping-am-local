@@ -1,0 +1,20 @@
+FROM ubuntu:24.04
+
+RUN apt-get update && apt-get install -y \
+    openjdk-21-jre-headless \
+    unzip \
+    bash \
+    curl \
+    vim \
+    && apt-get clean
+
+RUN mkdir -p /opt/ping-ds
+WORKDIR /opt/ping-ds
+
+COPY dist/DS-8.0.2.zip /opt/DS-8.0.2.zip
+
+RUN unzip /opt/DS-8.0.2.zip -d /opt && rm /opt/DS-8.0.2.zip
+
+EXPOSE 1389 1636 4444
+
+CMD ["/opt/opendj/bin/start-ds", "--nodetach"]

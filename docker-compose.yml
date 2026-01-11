@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+
+  ds:
+    build:
+      context: .
+      dockerfile: Dockerfile.ds
+    container_name: ping-ds
+    image: ping-ds:8.0.2
+    hostname: ds.paulpladziewicz.com
+    ports:
+      - "1389:1389"    # LDAP
+      - "1636:1636"    # LDAPS
+      - "4444:4444"    # Admin Port
+    volumes:
+      - ./ds/db:/opt/opendj/db
+      - ./ds/config:/opt/opendj/config
+      - ./ds/logs:/opt/opendj/logs
+
+  am:
+    build:
+      context: .
+      dockerfile: Dockerfile.am
+    container_name: ping-am
+    image: ping-am:8.0.1
+    hostname: am.paulpladziewicz.com
+    depends_on:
+      - ds
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    volumes:
+      - am-config:/usr/local/tomcat/openam
+      - ./am-security:/opt/am-security
+      - ./am-setenv.sh:/usr/local/tomcat/bin/setenv.sh
+
+volumes:
+  ds-data:
+  ds-config:
+  ds-logs:
+  am-config:

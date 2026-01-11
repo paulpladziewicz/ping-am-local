@@ -1,0 +1,21 @@
+FROM tomcat:10.1-jdk21-temurin-noble
+
+WORKDIR /usr/local/tomcat
+
+ENV CATALINA_TMPDIR=/usr/local/tomcat/temp
+
+RUN apt-get update && \
+    apt-get install -y unzip && \
+    apt-get clean
+
+COPY dist/AM-8.0.1.zip /opt/ping-am.zip
+
+RUN unzip /opt/ping-am.zip -d /opt && \
+    rm /opt/ping-am.zip
+
+RUN cp /opt/openam/AM-8.0.1.war /usr/local/tomcat/webapps/openam.war
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+  CMD curl --fail http://localhost:8080/ || exit 1
+
+CMD ["catalina.sh", "run"]
